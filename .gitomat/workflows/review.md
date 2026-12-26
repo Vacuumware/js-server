@@ -10,6 +10,7 @@ steps:
 ---
 
 ## review-claude
+Run the `owasp-security-check` skill (`~/.claude/skills/owasp-security-check/SKILL.md`) against the files under review, and treat genuine security blockers it finds as review failures.
 Perform an independent adversarial review of the files named in the ticket against VISION.md, AGENTS.md, and the codebase.
 Fail only on genuine blockers: design flaws, broken invariants, contract violations, security issues, or unnecessary complexity. Do not fail on style nits.
 

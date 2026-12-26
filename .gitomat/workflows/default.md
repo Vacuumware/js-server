@@ -28,6 +28,7 @@ steps:
 Implement the ticket cleanly, follow AGENTS.md, and add or update tests.
 
 ## review
+Run the `owasp-security-check` skill (`~/.claude/skills/owasp-security-check/SKILL.md`) against the diff, and treat genuine security blockers it finds as review failures.
 Review the diff against the ticket and AGENTS.md.
 The `test` step has already run and passed; do not re-run the test suite.
 Fail only on genuine blockers: spec or contract violations, broken behavior, security issues, or missing tests for new logic. Do not fail on style nits or optional refactors.
