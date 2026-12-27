@@ -22,7 +22,7 @@ Flags configure everything except secrets. Secrets come only from environment va
 | Flag | Default | Meaning |
 |---|---|---|
 | `--public-addr` | `127.0.0.1:8080` | Public listener address (put a reverse proxy / Cloudflare in front). |
-| `--admin-addr` | `127.0.0.1:8081` | Admin listener address. Must be a literal IP in a non-public range: loopback (`127.0.0.0/8`, `::1`), private (`10/8`, `172.16/12`, `192.168/16`), CGNAT/Tailscale (`100.64.0.0/10`), or IPv6 ULA (`fc00::/7`, which includes Tailscale's `fd7a:115c:a1e0::/48`). Unspecified addresses (`0.0.0.0`, `::`, empty host), hostnames, and any other address (including public unicast) are refused at startup. See §9 "Browser access" for why browser admin needs loopback or HTTPS. |
+| `--admin-addr` | `127.0.0.1:8081` | Admin listener address. Must be a literal IP in one of these ranges only: loopback (`127.0.0.0/8`, `::1`) or Tailscale (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`). Everything else is refused at startup: unspecified addresses (`0.0.0.0`, `::`, empty host), hostnames, RFC 1918 LAN addresses (`10/8`, `172.16/12`, `192.168/16`), other IPv6 ULA (`fc00::/7` outside the Tailscale prefix), link-local, and public unicast. IPv4-mapped IPv6 forms are unmapped before the check. See §9 "Browser access" for why browser admin needs loopback or HTTPS. |
 | `--admin-hosts` | derived | Comma-separated `Host` values the admin listener accepts. Default: `127.0.0.1:<port>`, `localhost:<port>`, `[::1]:<port>` for loopback binds, or `<ip>:<port>` otherwise. Add MagicDNS or proxy names here. |
 | `--db` | `./js-server.db` | SQLite file path on local disk. Created with mode `0600` if missing. |
 | `--modules-dir` | (required) | Folder of module `.js` files. Startup fails if missing or not a directory. |
@@ -50,8 +50,14 @@ Flags configure everything except secrets. Secrets come only from environment va
 
 Invalid configuration (bad CIDR, bad URL, out-of-range value, missing required secret) stops startup with a clear message and exit code `2`. Error messages name the variable but never print its value.
 
-### CLI client flags
-`--admin-url` (default `http://127.0.0.1:8081`) for every non-`serve` command.
+### CLI client settings
+Every command that talks to the admin listener (all except `serve`, `version`, and help) uses one admin base URL, taken from the first of:
+
+1. `--admin-url <url>` flag,
+2. `JS_SERVER_ADMIN_URL` environment variable,
+3. default `http://127.0.0.1:8081`.
+
+The value must be an absolute `http` or `https` URL with a host, no userinfo, query, or fragment, and a path that is empty or `/`; otherwise the command fails with exit code `2` before any request. This lets the CLI reach a custom port (`http://127.0.0.1:9081`) or the HTTPS name published by `tailscale serve` (`https://host.tailnet.ts.net`); that name must also be listed in the server's `--admin-hosts`.
 
 ## 4. SQLite
 Opened with `modernc.org/sqlite`. On every connection: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`. All SQL is parameterized; no SQL string is ever built from input.
@@ -92,6 +98,7 @@ CREATE INDEX submissions_pending ON submissions(webhook_status, webhook_next_at)
 ```
 
 - `submissions` has no foreign key to `sites`. Deleting a site removes its origins and switches but keeps its submissions; this is stated in the admin UI next to the delete button.
+- Every admin write that touches more than one table or more than one row runs in a single SQLite transaction and is either fully applied or not at all. In particular, creating a site inserts the `sites` row and all its `site_origins` rows in one transaction, and replacing a site's origins deletes the old rows and inserts the new ones in one transaction. In-memory caches are rebuilt only after the commit succeeds.
 - No IP address, user agent, cookie, or other visitor identifier is stored.
 - Nothing is deleted automatically. Operators prune with ordinary SQLite tools if they want to.
 
@@ -186,7 +193,7 @@ Format: `v1.<issued_unix_ms>.<nonce>.<mac>` where `nonce` is 16 bytes from `cryp
 ### Client IP and rate limits
 - **Client IP**: if the TCP peer address is inside `--trusted-proxies`, read `--client-ip-header`. For `CF-Connecting-IP`, the value must be one valid IP. For `X-Forwarded-For`, join all header values, walk entries right to left, skip entries inside `--trusted-proxies`, and take the first other entry, which must be a valid IP. Missing or invalid → `400 bad_request`. If the peer is not trusted, its address is used and headers are ignored. IPv6 addresses are keyed by their `/64`.
 - **Operator note** (in README and `--help`): when trusting a local reverse proxy, that proxy must only accept traffic from Cloudflare or must overwrite the header, otherwise visitors can choose their own IP.
-- **Limiters**: fixed one-minute windows for IP; for tokens, a counter per nonce that lives until the token's `max_age` ends. Each limiter is a mutex-guarded map capped at `--rate-max-keys`. When a new key arrives and the map is full, expired entries are swept; if it is still full the request is rejected with `429` (fail closed rather than grow memory). Rate state is in memory only and resets on restart.
+- **Limiters**: fixed one-minute windows for IP; for tokens, a counter per nonce that lives until the token's `max_age` ends. Each limiter is a mutex-guarded map capped at `--rate-max-keys`. When a new key arrives and the map is full, the limiter sweeps expired entries only if its last sweep was at least one minute ago (it records the sweep time); otherwise it does not scan the map. If no sweep is due, or the map is still full after the sweep, the request is rejected with `429` (fail closed rather than grow memory or burn CPU scanning every request). Existing keys are always updated without a sweep. Rate state is in memory only and resets on restart.
 
 ## 7. Webhooks
 Off unless `JS_SERVER_WEBHOOK_URL` is set; then new rows get `webhook_status='pending'`, `webhook_next_at=received_at`; otherwise `'none'`.
@@ -211,6 +218,7 @@ Off by default. When `--cf-purge` is on, after each cache rebuild the server com
 Its own `http.ServeMux`, its own `http.Server`. Never registered on the public mux.
 
 ### Middleware (applies to every admin route, in order)
+0. **Common headers**: every admin response — HTML, JSON API, exports, `/admin.css`, redirects, and every error (`403`, `404`, `405`, `415`, `500`) — sets `X-Content-Type-Options: nosniff`. This is set before any other check so rejected requests carry it too.
 1. **Host check**: `Host` must case-insensitively equal one of `--admin-hosts`, else `403` (blocks DNS rebinding).
 2. **Cross-origin write check**: `http.CrossOriginProtection` — unsafe methods are rejected with `403` if `Sec-Fetch-Site` is present and not `same-origin`/`none`, or, when it is absent, if `Origin` is present and does not match `Host`. `Origin: null` never matches. Requests with neither header (CLI, curl) pass. No bypass or exception is configured.
 3. **Method rule**: `GET`/`HEAD` routes never change state; state changes use `POST`, `PUT`, or `DELETE` only. Wrong method → `405`.
@@ -236,7 +244,7 @@ Server-rendered with `html/template` (auto-escaping); no JavaScript. Headers on 
 | Route | Purpose |
 |---|---|
 | `GET /` | Sites list, loaded modules, skipped files from last load, Reload button. |
-| `GET /admin.css` | Embedded stylesheet. |
+| `GET /admin.css` | Embedded stylesheet, `Content-Type: text/css; charset=utf-8`. |
 | `GET /sites/{site}` | Origins, module switches (with `missing` markers), script URL path and `ETag`, last 50 submissions. |
 | `POST /sites` | Form `name`, `origins` (one per line). |
 | `POST /sites/{site}/origins` | Form `origins` (replaces the list). |
@@ -271,19 +279,31 @@ A submission object: `{"id","site","module","origin","received_at","data","webho
 A single internal service type (e.g. `app.Service`) owns all actions: `CreateSite`, `SetOrigins`, `SetModule`, `DeleteSite`, `Reload`, `ListSites`, `GetSite`, `ListModules`, `ListSubmissions`, `Export`. Admin HTML and JSON handlers are thin adapters over it. The CLI calls the JSON API (not the database), so the running server's caches always rebuild.
 
 ### CLI
-```
-js-server serve [flags]
-js-server site list
-js-server site add <name> [--origin <origin>]...
-js-server site origins <name> <origin>...
-js-server site remove <name>
-js-server module list
-js-server module enable <site> <module>
-js-server module disable <site> <module>
-js-server reload
-js-server export [--format jsonl|json] [--site <s>] [--module <m>] [--after-id <n>]
-```
-Non-`serve` commands print the API's JSON response (indented) to stdout; `export` writes the stream unchanged. Exit codes: `0` success, `1` API or network error (message on stderr), `2` usage error.
+Every client command calls exactly one admin JSON API endpoint, using the base URL from §3 "CLI client settings". `--admin-url` is accepted by each client command (after the command name).
+
+| Command | API call |
+|---|---|
+| `js-server serve [flags]` | — (runs the server; §3) |
+| `js-server site list` | `GET /api/sites` |
+| `js-server site show <name>` | `GET /api/sites/{site}` |
+| `js-server site add <name> [--origin <origin>]...` | `POST /api/sites` |
+| `js-server site origins <name> <origin>...` | `PUT /api/sites/{site}/origins` |
+| `js-server site origins <name> --clear` | `PUT /api/sites/{site}/origins` with `{"origins":[]}` |
+| `js-server site remove <name>` | `DELETE /api/sites/{site}` |
+| `js-server module list` | `GET /api/modules` |
+| `js-server module enable <site> <module>` | `PUT /api/sites/{site}/modules/{module}` `{"enabled":true}` |
+| `js-server module disable <site> <module>` | `PUT /api/sites/{site}/modules/{module}` `{"enabled":false}` |
+| `js-server reload` | `POST /api/reload` |
+| `js-server submissions list [--site <s>] [--module <m>] [--after-id <n>] [--limit <n>]` | `GET /api/submissions` |
+| `js-server export [--format jsonl\|json] [--site <s>] [--module <m>] [--after-id <n>]` | `GET /api/export` |
+| `js-server version` | — (local only) |
+
+- **Origins**: `site origins <name>` replaces the whole list. It needs either one or more origins or `--clear` (which sets zero origins). Giving neither, or both, is a usage error (exit `2`) and sends no request, so the list is never emptied by accident.
+- **Submissions**: `--limit` defaults to the API default (100) and must be 1–1000; `--after-id` must be a non-negative integer. Bad values are usage errors (exit `2`).
+- **Output**: client commands print the API's JSON response (indented) to stdout; `site remove` prints nothing on `204`; `export` writes the stream unchanged.
+- **Version**: `js-server version` prints one line, `js-server <version>`, to stdout and exits `0`. `<version>` is the main module version from `runtime/debug.ReadBuildInfo` (e.g. `v1.0.0`, or `(devel)` for local builds). It never contacts the server.
+- **Help**: `-h` or `--help` prints usage to stdout and exits `0`. At the top level (`js-server -h`) it lists all commands; after a command (`js-server site add -h`) it shows that command's arguments and flags. `js-server` with no command, an unknown command, an unknown flag, or a wrong argument count prints a one-line error plus short usage to stderr and exits `2`.
+- **Exit codes**: `0` success; `1` API error (non-`2xx`; the API's `error` message is printed to stderr) or network error; `2` usage error, including an invalid `--admin-url` or `JS_SERVER_ADMIN_URL`.
 
 ## 10. HTTP Servers and Shutdown
 | Setting | Public | Admin |
@@ -307,12 +327,12 @@ No `pprof`, `expvar`, or other debug routes. On `SIGINT`/`SIGTERM` both servers 
 ## 13. OWASP Top 10:2025 Controls
 | Risk | Controls |
 |---|---|
-| A01 Broken Access Control | Separate admin mux and listener; admin bind limited to loopback/private/Tailscale ranges; browser admin only over loopback or HTTPS (no CSRF bypass); admin `Host` allowlist; `CrossOriginProtection`; no state change on `GET`; module files confined with `os.Root`; names validated; `Origin` allowlist on `/t` and `/in`. |
+| A01 Broken Access Control | Separate admin mux and listener; admin bind limited to loopback and Tailscale ranges (no LAN or public addresses); browser admin only over loopback or HTTPS (no CSRF bypass); admin `Host` allowlist; `CrossOriginProtection`; no state change on `GET`; module files confined with `os.Root`; names validated; `Origin` allowlist on `/t` and `/in`. |
 | A02 Security Misconfiguration | Safe defaults (loopback binds, webhook and purge off); explicit server timeouts and header limits; no debug routes; security headers; exact CORS origin, never `*`, no credentials. |
 | A03 Software Supply Chain Failures | One approved dependency with committed `go.sum`; licence check; `govulncheck ./...` in verification; no frontend toolchain. |
 | A04 Cryptographic Failures | HMAC-SHA256 tokens and webhook signatures; `crypto/rand` for keys and nonces; `hmac.Equal`; secrets only from env, never stored or logged. |
 | A05 Injection | Parameterized SQL only; `html/template` escaping; JSON encoding for exports and webhooks; site name embedded in scripts only after strict validation. |
-| A06 Insecure Design | Cacheable script never holds tokens; stateless tokens with min/max age bound to site and origin; honeypot; per-IP and per-token limits with bounded memory; store-then-respond-then-webhook. |
+| A06 Insecure Design | Cacheable script never holds tokens; stateless tokens with min/max age bound to site and origin; honeypot; per-IP and per-token limits with bounded memory and throttled sweeps; multi-table admin writes in one transaction; store-then-respond-then-webhook. |
 | A07 Authentication Failures | No authentication by design; the network is the boundary (documented). Visitor submissions are anonymous and rate limited. |
 | A08 Software or Data Integrity Failures | Optional signed webhooks with timestamp; strong `ETag` over exact bytes; modules only from the operator's folder. |
 | A09 Security Logging and Alerting Failures | Rejections, admin changes, webhook and purge outcomes logged without secrets or visitor data. |
@@ -323,7 +343,7 @@ All tests use `httptest`, `t.TempDir()`, and temp SQLite files. No test touches 
 
 **Listener isolation**
 - Every admin route (`/`, `/api/sites`, `/api/export`, `/reload`, …) returns `404` on the public handler.
-- Admin startup refuses `0.0.0.0:8081`, `[::]:8081`, `:8081`, a hostname, and a public unicast IP (e.g. `203.0.113.5:8081`); accepts `127.0.0.1`, `::1`, `10.0.0.5`, `100.101.102.103`, and `fd7a:115c:a1e0::1`.
+- Admin startup refuses `0.0.0.0:8081`, `[::]:8081`, `:8081`, a hostname, RFC 1918 addresses (`10.0.0.5`, `172.16.0.1`, `192.168.1.10`), a non-Tailscale ULA (`fd00::1`), link-local (`169.254.1.1`, `fe80::1`), and a public unicast IP (e.g. `203.0.113.5:8081`); accepts `127.0.0.1`, `127.0.0.2`, `::1`, `100.101.102.103`, and `fd7a:115c:a1e0::1`.
 - A non-loopback `--admin-addr` and an empty `--trusted-proxies` with a loopback `--public-addr` each log their startup warning.
 
 **Origin allowlist (`/t` and `/in`)**
@@ -338,6 +358,7 @@ All tests use `httptest`, `t.TempDir()`, and temp SQLite files. No test touches 
 - `GET` on every state-changing path → `405` and no state change.
 - API write without `application/json` → `415`.
 - Admin HTML responses carry CSP, `X-Frame-Options`, `Referrer-Policy`, `nosniff`; submission data containing `<script>` is rendered escaped.
+- `X-Content-Type-Options: nosniff` is present on every admin response: HTML, JSON API, both export formats, `/admin.css`, `303` redirects, and `403` (bad `Host`, cross-site), `404`, `405`, and `415` errors.
 
 **Anti-spam**
 - Body over `--max-body-bytes` → `413`; wrong media type → `415`; malformed envelope or extra keys → `400`.
@@ -345,6 +366,7 @@ All tests use `httptest`, `t.TempDir()`, and temp SQLite files. No test touches 
 - `/t` sets `Cache-Control: no-store`; `/s/<site>.js` body never contains a token.
 - Token: valid accepted; too young, expired, tampered MAC, wrong site, wrong version → `403 token` (with an injectable clock).
 - Per-IP limit hit → `429`; per-token limit hit → `429`; full limiter map with no expired entries → `429`.
+- Sweep throttling (injectable clock): with a full map, the first new key triggers a sweep that frees expired entries; another new key on a full map less than a minute later does not sweep and gets `429`, even if entries have since expired; after a minute a sweep runs again. Existing keys keep counting while the map is full.
 - Client IP: untrusted peer with forged `CF-Connecting-IP`/`X-Forwarded-For` uses the peer address; trusted peer uses the header; `X-Forwarded-For` right-to-left skipping trusted hops; trusted peer with missing or invalid header → `400`; IPv6 grouped by `/64`.
 
 **Scripts and ETag**
@@ -372,7 +394,11 @@ All tests use `httptest`, `t.TempDir()`, and temp SQLite files. No test touches 
 - Secrets never appear in logs (capture `slog` output in tests) or in SQLite (scan the file bytes). A `JS_SERVER_WEBHOOK_URL` with userinfo and a query string is logged only as `scheme://host[:port]`.
 - `/s/<site>.js` `404` and `/healthz` return their fixed plain-text bodies; every other public error is the JSON `{"error":...}` form.
 - Stored `data` equals `json.Compact` of the received object (whitespace-padded input stored compact, key order kept).
-- CLI commands against an `httptest` admin server produce the same state as the HTML and API paths.
+- CLI commands against an `httptest` admin server produce the same state as the HTML and API paths, including `site show` and `submissions list` with `--site`, `--module`, `--after-id`, and `--limit`.
+- CLI admin URL: `--admin-url` beats `JS_SERVER_ADMIN_URL`, which beats the default; an `https://` URL works against an `httptest` TLS server; invalid values (no scheme, `ftp://`, userinfo, query, fragment, non-root path) exit `2` with no request sent.
+- CLI `site origins <name>` with no origins and no `--clear`, or with both, exits `2` and sends no request; `--clear` leaves the site with zero origins.
+- CLI `version` prints one line and exits `0` without a server; `-h`/`--help` at top level and after a command print usage to stdout and exit `0`; no command, unknown command, unknown flag, or wrong argument count exit `2`; API error exits `1`.
+- Transactions: with a test-only SQLite trigger that aborts on a given origin insert, `CreateSite` leaves no `sites` row and `SetOrigins` keeps the previous origin list unchanged; the script cache and `ETag`s are not rebuilt.
 
 **Required commands (fresh output reported before claiming done)**
 ```
