@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title>JS Server status</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="sb-navbar"><a class="sb-navbar__brand jss-brand" href="/"><svg class="jss-lamp jss-lamp--brand" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="jss-lamp__ring" cx="32" cy="32" r="29" fill="none" stroke="#f08a24" stroke-width="6"/><circle class="jss-lamp__bulb" cx="32" cy="32" r="24" fill="#2fbf5a"/><path class="jss-lamp__j" transform="translate(32 32) scale(0.15) translate(-128 -128)" d="M100 26L196 26L196 184L150 230L106 230L60 184L60 150L92 150L92 198L164 198L164 58L100 58Z" fill="#F6F3F2"/></svg>JS Server <span class="jss-sr">running, needs attention</span></a><div class="sb-navbar__end jss-mockup-note"><span class="sb-label-sm muted">Mockup with example data</span></div></header>
+<main>
+<h1 class="jss-sr">jss status</h1>
+<section id="warnings" class="sb-toast sb-toast--attention warning" aria-labelledby="warnings-title">
+<div class="sb-toast__bar"></div>
+<div class="sb-toast__body">
+<h2 class="sb-toast__title" id="warnings-title">3 warnings</h2>
+<ul class="sb-toast__text">
+<li>Skipped module file <code>Report Old.js</code>: invalid file name (<code>bad_name</code>).</li>
+<li>printshops has module <code>legacy-notice</code> switched on, but it is missing.</li>
+<li>florists has no origins, so its forms cannot send submissions.</li>
+</ul>
+</div></section>
+<section id="overview" class="stack"><h2 class="sb-headline-md">Overview</h2>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Server</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Status</dt><dd><span class="sb-led sb-led--running"><span class="sb-led__dot"></span><span class="sb-led__label">Running</span></span></dd></div><div><dt>Up since</dt><dd><time class="sb-mono" datetime="2026-12-28T07:14:00.000Z">28 Dec 2026, 09:14 SAST</time></dd></div><div><dt>Database</dt><dd><code>/<wbr><span class="segment">var</span>/<wbr><span class="segment">lib</span>/<wbr><span class="segment">js-server</span>/<wbr><span class="segment">js-server.db</span></code></dd></div><div><dt>Modules dir</dt><dd><code>/<wbr><span class="segment">etc</span>/<wbr><span class="segment">js-server</span>/<wbr><span class="segment">modules</span></code></dd></div><div><dt>Last reload</dt><dd><time class="sb-mono" datetime="2026-12-30T09:32:00.000Z">30 Dec 2026, 11:32 SAST</time></dd></div></dl></div></section><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Submissions by site</h3><span class="sb-card__meta">62 total</span></div><div class="sb-card__body sb-card__body--flush"><div class="sb-table-wrap"><table class="sb-table counts"><thead><tr><th scope="col">Site</th><th scope="col" class="sb-cell--num">Today</th><th scope="col" class="sb-cell--num">Total</th></tr></thead><tbody><tr><td>barbershops</td><td class="sb-cell--num sb-cell--mono">4</td><td class="sb-cell--num sb-cell--mono">21</td></tr><tr><td>florists</td><td class="sb-cell--num sb-cell--mono">0</td><td class="sb-cell--num sb-cell--mono">0</td></tr><tr><td>printshops</td><td class="sb-cell--num sb-cell--mono">2</td><td class="sb-cell--num sb-cell--mono">19</td></tr><tr><td>bakeries</td><td class="sb-cell--num sb-cell--mono">3</td><td class="sb-cell--num sb-cell--mono">22</td></tr></tbody></table></div></div></section>
+</section>
+<section id="sites" class="stack"><h2 class="sb-headline-md">Sites</h2>
+<div id="site-barbershops" class="anchor"><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Origins</dt><dd><code>https://<wbr>barbershops.co.za</code>
+<code>https://<wbr>www.barbershops.co.za</code></dd></div><div><dt>Modules</dt><dd><div class="tags"><span class="module-state"><code>popover</code><span class="sb-badge ">Off</span></span><span class="module-state"><code>report</code><span class="sb-badge sb-badge--info">On</span></span></div></dd></div><div><dt>Script</dt><dd><code>/s/barbershops.js</code></dd></div><div><dt>Size / ETag</dt><dd><span class="sb-mono">4,562 bytes · df00a806633f</span></dd></div></dl><div class="snippet-label sb-label-bold">Embed tag</div><pre class="snippet"><code>&lt;script src=&quot;https:/<wbr>/<wbr>js.example.com/<wbr>s/<wbr>barbershops.js&quot; defer&gt;&lt;/<wbr>script&gt;</code></pre></div></section></div><div id="site-florists" class="anchor"><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">florists</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Origins</dt><dd><span class="muted">No origins. Submissions are refused.</span></dd></div><div><dt>Modules</dt><dd><div class="tags"><span class="module-state"><code>popover</code><span class="sb-badge ">Off</span></span><span class="module-state"><code>report</code><span class="sb-badge ">Off</span></span></div></dd></div><div><dt>Script</dt><dd><code>/s/florists.js</code></dd></div><div><dt>Size / ETag</dt><dd><span class="sb-mono">1,230 bytes · 984523113112</span></dd></div></dl><div class="snippet-label sb-label-bold">Embed tag</div><pre class="snippet"><code>&lt;script src=&quot;https:/<wbr>/<wbr>js.example.com/<wbr>s/<wbr>florists.js&quot; defer&gt;&lt;/<wbr>script&gt;</code></pre></div></section></div><div id="site-printshops" class="anchor"><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">printshops</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Origins</dt><dd><code>https://<wbr>printshops.co.za</code></dd></div><div><dt>Modules</dt><dd><div class="tags"><span class="module-state"><code>popover</code><span class="sb-badge ">Off</span></span><span class="module-state"><code>report</code><span class="sb-badge sb-badge--info">On</span></span><span class="module-state"><code>legacy-notice</code><span class="sb-badge sb-badge--attention">Missing</span></span></div></dd></div><div><dt>Script</dt><dd><code>/s/printshops.js</code></dd></div><div><dt>Size / ETag</dt><dd><span class="sb-mono">4,560 bytes · 492563d3bb9d</span></dd></div></dl><div class="snippet-label sb-label-bold">Embed tag</div><pre class="snippet"><code>&lt;script src=&quot;https:/<wbr>/<wbr>js.example.com/<wbr>s/<wbr>printshops.js&quot; defer&gt;&lt;/<wbr>script&gt;</code></pre></div></section></div><div id="site-bakeries" class="anchor"><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Origins</dt><dd><code>https://<wbr>bakeries.co.za</code>
+<code>https://<wbr>www.bakeries.co.za</code></dd></div><div><dt>Modules</dt><dd><div class="tags"><span class="module-state"><code>popover</code><span class="sb-badge sb-badge--info">On</span></span><span class="module-state"><code>report</code><span class="sb-badge sb-badge--info">On</span></span></div></dd></div><div><dt>Script</dt><dd><code>/s/bakeries.js</code></dd></div><div><dt>Size / ETag</dt><dd><span class="sb-mono">6,459 bytes · 49b19af36437</span></dd></div></dl><div class="snippet-label sb-label-bold">Embed tag</div><pre class="snippet"><code>&lt;script src=&quot;https:/<wbr>/<wbr>js.example.com/<wbr>s/<wbr>bakeries.js&quot; defer&gt;&lt;/<wbr>script&gt;</code></pre></div></section></div>
+</section>
+<section id="modules" class="stack"><h2 class="sb-headline-md">Modules</h2>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Module loading</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv"><div><dt>Last reload</dt><dd><time class="sb-mono" datetime="2026-12-30T09:32:00.000Z">30 Dec 2026, 11:32 SAST</time></dd></div><div><dt>Load error</dt><dd>None</dd></div></dl></div></section><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Module list</h3></div><div class="sb-card__body sb-card__body--flush"><div class="item"><div class="line"><span class="sb-mono site-name">popover</span><span class="sb-badge ">Loaded</span></div><div class="sb-mono muted small">1,842 bytes · SHA-256 059e6408c4a6</div></div><div class="item"><div class="line"><span class="sb-mono site-name">report</span><span class="sb-badge ">Loaded</span></div><div class="sb-mono muted small">3,267 bytes · SHA-256 0776efa2d150</div></div><div class="item"><div class="line"><span class="sb-mono site-name">legacy-notice</span><span class="sb-badge sb-badge--attention">Missing</span></div><div>Enabled for printshops; left out of its script.</div></div></div></section><div class="anchor"><section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Skipped files</h3><span class="sb-card__meta">1</span></div><div class="sb-card__body sb-card__body--flush"><div class="item"><div class="line"><code>Report Old.js</code><span class="sb-badge sb-badge--attention">Skipped</span></div><div>Invalid file name (<code>bad_name</code>).</div></div></div></section></div>
+</section>
+<section id="submissions" class="stack"><h2 class="sb-headline-md">Submissions</h2>
+<p class="sb-body-md muted">50 newest of 62 across all sites.</p><article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#62</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T11:48:00.000Z">30 Dec 2026, 13:48 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0772</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd>The shop is boarded up. The sign came down last week.</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#61</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T11:09:00.000Z">30 Dec 2026, 13:09 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0590</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd>Wrong number &lt;b&gt;again&lt;/b&gt;\u202e</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#60</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T10:30:00.000Z">30 Dec 2026, 12:30 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0921</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#59</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T09:51:00.000Z">30 Dec 2026, 11:51 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0809</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd>They moved two streets down, next to the post office.</dd></div><div><dt>contact</dt><dd>visitor@example.com</dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#58</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T09:12:00.000Z">30 Dec 2026, 11:12 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0627</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#57</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T08:33:00.000Z">30 Dec 2026, 10:33 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0846</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#56</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T07:54:00.000Z">30 Dec 2026, 09:54 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0958</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd>Rang twice and got a different business.</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#55</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T07:15:00.000Z">30 Dec 2026, 09:15 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0664</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#54</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-30T06:36:00.000Z">30 Dec 2026, 08:36 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0883</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#53</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T17:35:00.000Z">29 Dec 2026, 19:35 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0701</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#52</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T16:52:00.000Z">29 Dec 2026, 18:52 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0995</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#51</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T16:09:00.000Z">29 Dec 2026, 18:09 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0920</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd>Visited on Tuesday morning. Still closed.</dd></div><div><dt>contact</dt><dd>082 000 0000</dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#50</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T15:26:00.000Z">29 Dec 2026, 17:26 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0738</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#49</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T14:43:00.000Z">29 Dec 2026, 16:43 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0032</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#48</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T14:00:00.000Z">29 Dec 2026, 16:00 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0957</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#47</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T13:17:00.000Z">29 Dec 2026, 15:17 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0775</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#46</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T12:34:00.000Z">29 Dec 2026, 14:34 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0994</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#45</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T11:51:00.000Z">29 Dec 2026, 13:51 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0812</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd>New address is in the shopping centre across the road.</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#44</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T11:08:00.000Z">29 Dec 2026, 13:08 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0069</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#43</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T10:25:00.000Z">29 Dec 2026, 12:25 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0849</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#42</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T09:42:00.000Z">29 Dec 2026, 11:42 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0886</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#41</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T08:59:00.000Z">29 Dec 2026, 10:59 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0031</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#40</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T08:16:00.000Z">29 Dec 2026, 10:16 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0106</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#39</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T07:33:00.000Z">29 Dec 2026, 09:33 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0923</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#38</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-29T06:50:00.000Z">29 Dec 2026, 08:50 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0068</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd>This number goes straight to voicemail.</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#37</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T16:20:00.000Z">28 Dec 2026, 18:20 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0143</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#36</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T15:49:00.000Z">28 Dec 2026, 17:49 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0960</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#35</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T15:18:00.000Z">28 Dec 2026, 17:18 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0105</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#34</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T14:47:00.000Z">28 Dec 2026, 16:47 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0180</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#33</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T14:16:00.000Z">28 Dec 2026, 16:16 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0997</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd>Owner says they reopened on Main Road.</dd></div><div><dt>contact</dt><dd>hello@example.org</dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#32</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T13:45:00.000Z">28 Dec 2026, 15:45 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0142</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#31</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T13:14:00.000Z">28 Dec 2026, 15:14 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0217</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#30</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T12:43:00.000Z">28 Dec 2026, 14:43 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0034</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#29</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T12:12:00.000Z">28 Dec 2026, 14:12 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0179</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#28</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T11:41:00.000Z">28 Dec 2026, 13:41 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0254</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#27</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T11:10:00.000Z">28 Dec 2026, 13:10 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0071</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#26</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T10:39:00.000Z">28 Dec 2026, 12:39 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0216</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#25</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T10:08:00.000Z">28 Dec 2026, 12:08 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0291</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#24</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T09:37:00.000Z">28 Dec 2026, 11:37 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0108</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd>The storefront is now a café.</dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#23</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T09:06:00.000Z">28 Dec 2026, 11:06 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0253</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#22</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T08:35:00.000Z">28 Dec 2026, 10:35 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0328</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#21</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T08:04:00.000Z">28 Dec 2026, 10:04 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0145</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#20</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T07:33:00.000Z">28 Dec 2026, 09:33 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0290</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#19</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-28T07:02:00.000Z">28 Dec 2026, 09:02 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0365</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#18</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T15:10:00.000Z">27 Dec 2026, 17:10 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0182</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#17</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T14:34:00.000Z">27 Dec 2026, 16:34 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0327</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#16</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T13:58:00.000Z">27 Dec 2026, 15:58 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0402</dd></div><div><dt>reason</dt><dd>wrong phone</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">bakeries</h3><span class="sb-card__meta">#15</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T13:22:00.000Z">27 Dec 2026, 15:22 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://bakeries.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>vs-0219</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">barbershops</h3><span class="sb-card__meta">#14</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T12:46:00.000Z">27 Dec 2026, 14:46 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://www.barbershops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>bs-0364</dd></div><div><dt>reason</dt><dd>closed permanently</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article>
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">printshops</h3><span class="sb-card__meta">#13</span></div>
+<div class="item">
+<div class="line"><time class="sb-mono" datetime="2026-12-27T12:10:00.000Z">27 Dec 2026, 14:10 SAST</time><span class="sb-tag">report</span></div>
+<div class="sb-mono muted small">https://printshops.co.za</div>
+</div>
+<dl class="kv"><div><dt>listing</dt><dd>ps-0439</dd></div><div><dt>reason</dt><dd>moved</dd></div><div><dt>note</dt><dd><span class="muted">—</span></dd></div><div><dt>contact</dt><dd><span class="muted">—</span></dd></div></dl>
+</article><div class="export"><a href="../export.jsonl"><span class="sb-mono">export.jsonl</span></a><span class="sb-label-sm muted">All submissions, oldest first.</span></div>
+</section>
+</main>
+<footer><p class="sb-label-sm">Mockup with example data.</p></footer>
+</body>
+</html>
