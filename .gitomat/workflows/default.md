@@ -19,7 +19,7 @@ steps:
     on_reject: implement
   - name: review
     check:
-      - runner: claude
+      - runner: codex
         timeout: 15m
     on_reject: implement
 ---

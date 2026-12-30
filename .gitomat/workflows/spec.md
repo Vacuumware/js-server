@@ -9,8 +9,8 @@ steps:
       timeout: 30m
   - name: review
     check:
-      - id: review-claude
-        runner: claude
+      - id: review-codex
+        runner: codex
         timeout: 15m
     on_reject: author
 ---
@@ -18,6 +18,6 @@ steps:
 ## author
 Write or refine the specification files described in the ticket, following VISION.md and AGENTS.md. Keep designs minimal, explicit, and plain-English.
 
-## review-claude
+## review-codex
 Run the `owasp-security-check` skill (`~/.claude/skills/owasp-security-check/SKILL.md`) against the spec, and treat genuine security blockers it finds as review failures.
 Perform an independent adversarial review of the authored spec against VISION.md, AGENTS.md, and the codebase. Fail only on genuine blockers, contradictions, or unnecessary complexity.
