@@ -142,6 +142,47 @@ func TestInsertSubmission(t *testing.T) {
 	}
 }
 
+func TestEachSubmission(t *testing.T) {
+	s, _ := newDB(t)
+	for i, site := range []string{"florists", "bakeries", "printshops"} {
+		if err := s.InsertSubmission(ctx, site, "popover", "https://"+site+".example",
+			[]byte(`{"n":`+string(rune('1'+i))+`}`), loadTime.Add(time.Duration(i)*time.Second)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	collect := func(after int64) []Submission {
+		var got []Submission
+		if err := s.EachSubmission(ctx, after, func(sub Submission) error {
+			got = append(got, sub)
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	all := collect(0)
+	want := []Submission{
+		{1, "florists", "popover", "https://florists.example", "2026-12-30T08:51:03.123Z", `{"n":1}`},
+		{2, "bakeries", "popover", "https://bakeries.example", "2026-12-30T08:51:04.123Z", `{"n":2}`},
+		{3, "printshops", "popover", "https://printshops.example", "2026-12-30T08:51:05.123Z", `{"n":3}`},
+	}
+	if !reflect.DeepEqual(all, want) {
+		t.Errorf("all = %+v", all)
+	}
+	if got := collect(2); !reflect.DeepEqual(got, want[2:]) {
+		t.Errorf("after 2 = %+v", got)
+	}
+	if got := collect(3); len(got) != 0 {
+		t.Errorf("after 3 = %+v", got)
+	}
+	stop := errors.New("stop")
+	calls := 0
+	err := s.EachSubmission(ctx, 0, func(Submission) error { calls++; return stop })
+	if !errors.Is(err, stop) || calls != 1 {
+		t.Errorf("stop = %v after %d calls", err, calls)
+	}
+}
+
 // TestWatcherSeesOtherConnections checks that a commit through another
 // Store (as the CLI process would make) moves data_version.
 func TestWatcherSeesOtherConnections(t *testing.T) {

@@ -170,7 +170,7 @@ func (a *app) serve(ctx context.Context, cfg upConfig, log *slog.Logger) error {
 	logConfig(log, cfg, publicLn.Addr().String(), statusLn.Addr().String(), hosts)
 
 	publicSrv := public.NewServer(pub, log)
-	statusSrv := status.NewServer(status.NewHandler(hosts, log), log)
+	statusSrv := status.NewServer(status.NewHandler(hosts, st, log), log)
 
 	errc := make(chan error, 2)
 	go func() { errc <- publicSrv.Serve(publicLn) }()

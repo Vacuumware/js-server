@@ -3,7 +3,6 @@
 package safetext
 
 import (
-	"strings"
 	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -20,33 +19,44 @@ func NeedsEscape(r rune) bool {
 // \uXXXX (lowercase hex, UTF-16 surrogate pairs above U+FFFF). Invalid UTF-8
 // bytes are written as \ufffd so no raw byte of them reaches the output.
 func Escape(s string) string {
-	var b strings.Builder
+	return string(appendSafe(nil, s, false))
+}
+
+// AppendJSON appends s to dst as a JSON string literal under the same rule as
+// Escape, additionally escaping '"' and '\'. The \uXXXX escapes are standard
+// JSON escapes, so the literal decodes back to s (with invalid UTF-8 bytes as
+// U+FFFD, as any JSON decoder reads them).
+func AppendJSON(dst []byte, s string) []byte {
+	dst = append(dst, '"')
+	dst = appendSafe(dst, s, true)
+	return append(dst, '"')
+}
+
+func appendSafe(dst []byte, s string, quote bool) []byte {
 	for i := 0; i < len(s); {
 		r, size := utf8.DecodeRuneInString(s[i:])
 		i += size
 		switch {
 		case r == utf8.RuneError && size <= 1:
-			writeEscape(&b, utf8.RuneError)
+			dst = appendEscape(dst, utf8.RuneError)
+		case quote && (r == '"' || r == '\\'):
+			dst = append(dst, '\\', byte(r))
 		case NeedsEscape(r):
 			if r > 0xffff {
 				hi, lo := utf16.EncodeRune(r)
-				writeEscape(&b, hi)
-				writeEscape(&b, lo)
+				dst = appendEscape(dst, hi)
+				dst = appendEscape(dst, lo)
 			} else {
-				writeEscape(&b, r)
+				dst = appendEscape(dst, r)
 			}
 		default:
-			b.WriteRune(r)
+			dst = utf8.AppendRune(dst, r)
 		}
 	}
-	return b.String()
+	return dst
 }
 
-func writeEscape(b *strings.Builder, r rune) {
+func appendEscape(dst []byte, r rune) []byte {
 	const hex = "0123456789abcdef"
-	b.WriteString(`\u`)
-	b.WriteByte(hex[r>>12&0xf])
-	b.WriteByte(hex[r>>8&0xf])
-	b.WriteByte(hex[r>>4&0xf])
-	b.WriteByte(hex[r&0xf])
+	return append(dst, '\\', 'u', hex[r>>12&0xf], hex[r>>8&0xf], hex[r>>4&0xf], hex[r&0xf])
 }

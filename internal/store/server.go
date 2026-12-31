@@ -178,6 +178,40 @@ func (s *Store) InsertSubmission(ctx context.Context, site, module, origin strin
 	return err
 }
 
+// Submission is one stored submission. Data is the compact JSON object as
+// stored.
+type Submission struct {
+	ID         int64
+	Site       string
+	Module     string
+	Origin     string
+	ReceivedAt string
+	Data       string
+}
+
+// EachSubmission calls fn for every submission with id > afterID in
+// ascending id order, streaming from the database cursor. It stops at the
+// first error from fn and returns it.
+func (s *Store) EachSubmission(ctx context.Context, afterID int64, fn func(Submission) error) error {
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT id, site, module, origin, received_at, data FROM submissions WHERE id > ? ORDER BY id", afterID)
+	if err != nil {
+		return err
+	}
+	for rows.Next() {
+		var sub Submission
+		if err := rows.Scan(&sub.ID, &sub.Site, &sub.Module, &sub.Origin, &sub.ReceivedAt, &sub.Data); err != nil {
+			rows.Close()
+			return err
+		}
+		if err := fn(sub); err != nil {
+			rows.Close()
+			return err
+		}
+	}
+	return closeRows(rows)
+}
+
 // Watcher reports database changes made by any other connection, including
 // other processes, through PRAGMA data_version on one dedicated connection.
 type Watcher struct {

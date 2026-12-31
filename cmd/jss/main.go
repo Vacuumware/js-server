@@ -37,6 +37,7 @@ Commands:
   module enable <site> <module>          switch a module on for a site
   module disable <site> <module>         switch a module off for a site
   reload                                 ask the running server to re-read --modules-dir
+  export [--after-id <n>]                write submissions with id > n as JSONL to stdout
 
 Every command takes --db <path> (default ./js-server.db).
 Run "jss <command> -h" for a command's arguments and flags.
@@ -86,8 +87,10 @@ func (a *app) run(ctx context.Context, args []string) int {
 		return a.fail(a.module(ctx, args[1:]))
 	case "reload":
 		return a.fail(a.reload(ctx, args[1:]))
+	case "export":
+		return a.fail(a.export(ctx, args[1:]))
 	}
-	return a.fail(&usageError{msg: fmt.Sprintf("unknown command %q", args[0]), usage: topUsage})
+	return a.fail(&usageError{msg: `unknown command "` + args[0] + `"`, usage: topUsage})
 }
 
 // fail maps an error to an exit code and prints it.
@@ -160,7 +163,7 @@ func (a *app) parseArgs(args []string, usage string, flags map[string]bool) ([]s
 		name, value, hasValue := strings.Cut(rest, "=")
 		repeatable, known := flags[name]
 		if !long || !known {
-			return bad("unknown flag %q", arg)
+			return bad(`unknown flag "%s"`, arg)
 		}
 		if !hasValue {
 			if i+1 == len(args) {

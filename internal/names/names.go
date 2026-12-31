@@ -6,6 +6,7 @@ package names
 import (
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -25,6 +26,7 @@ var (
 	ipv4RE   = regexp.MustCompile(`^[0-9.]+$`)
 	ipv6RE   = regexp.MustCompile(`^[0-9a-f:.]+$`)
 	pathRE   = regexp.MustCompile(`^[\x20-\x7e]+$`)
+	idRE     = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
 )
 
 // Valid reports whether s is a valid site or module name.
@@ -32,6 +34,16 @@ func Valid(s string) bool { return nameRE.MatchString(s) }
 
 // Path reports whether s is a non-empty path of printable ASCII.
 func Path(s string) bool { return pathRE.MatchString(s) }
+
+// AfterID parses an export cursor: a decimal integer from 0 to
+// 9223372036854775807 with no sign and no leading zero.
+func AfterID(s string) (int64, bool) {
+	if !idRE.MatchString(s) {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	return n, err == nil
+}
 
 // decimal parses a decimal integer in [lo, hi] with no sign and no leading
 // zero.

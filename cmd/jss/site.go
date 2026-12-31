@@ -68,7 +68,7 @@ func (a *app) site(ctx context.Context, args []string) error {
 	case "origins":
 		return a.siteOrigins(ctx, args[1:])
 	}
-	return &usageError{msg: fmt.Sprintf("site: unknown subcommand %q", args[0]), usage: siteUsage}
+	return &usageError{msg: `site: unknown subcommand "` + args[0] + `"`, usage: siteUsage}
 }
 
 func (a *app) siteAdd(ctx context.Context, args []string) error {

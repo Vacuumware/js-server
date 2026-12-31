@@ -68,7 +68,7 @@ func (a *app) module(ctx context.Context, args []string) error {
 	case "disable":
 		return a.moduleSwitch(ctx, args[1:], "disable", moduleDisableUsage)
 	}
-	return &usageError{msg: fmt.Sprintf("module: unknown subcommand %q", args[0]), usage: moduleUsage}
+	return &usageError{msg: `module: unknown subcommand "` + args[0] + `"`, usage: moduleUsage}
 }
 
 func (a *app) moduleSwitch(ctx context.Context, args []string, verb, usage string) error {

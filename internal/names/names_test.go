@@ -42,6 +42,22 @@ func TestPath(t *testing.T) {
 		[]string{"", "a\x00b", "a\nb", "a\tb", "\x7f", "bäckerei.db", "a\u202eb", "db\r"})
 }
 
+func TestAfterID(t *testing.T) {
+	for s, want := range map[string]int64{
+		"0": 0, "1": 1, "42": 42, "1000000": 1000000, "9223372036854775807": 9223372036854775807,
+	} {
+		if n, ok := AfterID(s); !ok || n != want {
+			t.Errorf("AfterID(%q) = %d %v, want %d", s, n, ok, want)
+		}
+	}
+	for _, s := range []string{"", "00", "01", "007", "-1", "-0", "+1", " 1", "1 ", "1\n", "\n1", "1.0", "1e3", "0x10",
+		"1_000", "9223372036854775808", "18446744073709551616", "99999999999999999999", "١", "１", "abc", "1,2", "\u202e1"} {
+		if n, ok := AfterID(s); ok {
+			t.Errorf("AfterID(%q) = %d, want rejected", s, n)
+		}
+	}
+}
+
 func TestPort(t *testing.T) {
 	check(t, Port,
 		[]string{"1", "80", "8081", "65535"},
