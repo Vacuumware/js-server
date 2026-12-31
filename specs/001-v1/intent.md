@@ -19,7 +19,7 @@ Keep it as small as possible, but never weaken security, wherever it is hosted. 
 v1 is exactly the following, and nothing else; anything not listed here is out of scope:
 - `jss up`: one process with a public listener and a loopback-only status listener.
 - Public routes `/s/<site>.js`, `/t/<site>`, `/in/<site>/<module>`, and `/healthz`.
-- CLI commands: `jss up`, `site add`, `site list`, `site origins`, `module enable`, `module disable`, `reload`, `export`, and `status`.
+- CLI commands: `jss up`, `site add`, `site list`, `site origins`, `module enable`, `module disable`, `reload`, `export`, `status`, and `version`.
 - The read-only status page and `/export.jsonl` on the loopback status listener.
 
 ## Users

@@ -29,7 +29,7 @@ js-server is a generic engine for any static site. It contains **zero business- 
 - **SQLite in WAL mode.** One database file on local disk, using pure-Go SQLite (`modernc.org/sqlite`). No separate database server.
 - **JSONL export.** Accepted submissions are stored before the visitor gets an answer. Consumers pull new rows as JSONL, starting after the last id they have seen.
 
-**v1 scope.** v1 is exactly `jss up` (one public and one loopback-only status listener), the four public routes above, the CLI commands `site add`, `site list`, `site origins`, `module enable`, `module disable`, `reload`, `export`, and `status`, and the read-only status page with `/export.jsonl`, and nothing else. Anything not listed is out of scope; `specs/001-v1/spec.md` has the details.
+**v1 scope.** v1 is exactly `jss up` (one public and one loopback-only status listener), the four public routes above, the CLI commands `site add`, `site list`, `site origins`, `module enable`, `module disable`, `reload`, `export`, `status`, and `version`, and the read-only status page with `/export.jsonl`, and nothing else. Anything not listed is out of scope; `specs/001-v1/spec.md` has the details.
 
 ## Modules & Examples
 
