@@ -136,3 +136,25 @@ func TestWriteReturnsSourceError(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 }
+
+func TestAppendValue(t *testing.T) {
+	for in, want := range map[string]string{
+		`"a\u001b"`:                       `"a\u001b"`,
+		"\"\u202e\"":                      `"\u202e"`,
+		`12.50`:                           `12.50`,
+		`true`:                            `true`,
+		`null`:                            `null`,
+		"[1,\"\u2028\",{\"k\u202e\":{}}]": `[1,"\u2028",{"k\u202e":{}}]`,
+		`{"a":[]}`:                        `{"a":[]}`,
+	} {
+		got, err := AppendValue(nil, in)
+		if err != nil || string(got) != want {
+			t.Errorf("AppendValue(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	for _, bad := range []string{``, `1 2`, `[1`, `]`, `{"a":1}x`, `"x`} {
+		if _, err := AppendValue(nil, bad); err == nil {
+			t.Errorf("AppendValue(%q) succeeded", bad)
+		}
+	}
+}

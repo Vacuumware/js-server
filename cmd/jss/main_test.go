@@ -72,7 +72,7 @@ func TestHelp(t *testing.T) {
 		{"-h"}, {"--help"}, {"site", "-h"}, {"site", "add", "-h"}, {"site", "add", "bakeries", "--help"},
 		{"site", "list", "-h"}, {"site", "origins", "--help"}, {"up", "-h"}, {"up", "--help"},
 		{"module", "-h"}, {"module", "enable", "-h"}, {"module", "disable", "bakeries", "popover", "--help"},
-		{"reload", "-h"}, {"reload", "--help"},
+		{"reload", "-h"}, {"reload", "--help"}, {"status", "-h"}, {"status", "--help"},
 	} {
 		r := runJSS(t, args...)
 		if r.code != exitOK || !strings.Contains(r.stdout, "Usage:") || r.stderr != "" {
@@ -80,7 +80,7 @@ func TestHelp(t *testing.T) {
 		}
 	}
 	r := runJSS(t, "-h")
-	for _, cmd := range []string{"up", "site add", "site list", "site origins", "module enable", "module disable", "reload"} {
+	for _, cmd := range []string{"up", "site add", "site list", "site origins", "module enable", "module disable", "reload", "export", "status"} {
 		if !strings.Contains(r.stdout, cmd) {
 			t.Errorf("top-level help does not list %q", cmd)
 		}
@@ -535,9 +535,9 @@ func TestUpServesBothListeners(t *testing.T) {
 
 	_, port, _ := strings.Cut(statusAddr, ":")
 	for host, want := range map[string]int{
-		"127.0.0.1:" + port: 404,
-		"localhost:" + port: 404,
-		"[::1]:" + port:     404,
+		"127.0.0.1:" + port: 200,
+		"localhost:" + port: 200,
+		"[::1]:" + port:     200,
 		"127.0.0.2:" + port: 403,
 		"evil.example":      403,
 	} {
@@ -612,11 +612,11 @@ func TestUpOptionsAsterisk(t *testing.T) {
 
 func TestUpStatusHostsFlag(t *testing.T) {
 	_, statusAddr, logs, _ := startUp(t, "--status-hosts", "phone-host.tailnet.ts.net,127.0.0.2:9", "--trusted-proxies", "127.0.0.1/32,::1/128")
-	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "phone-host.tailnet.ts.net"); resp.StatusCode != 404 {
-		t.Errorf("listed host = %d, want 404", resp.StatusCode)
+	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "phone-host.tailnet.ts.net"); resp.StatusCode != 200 {
+		t.Errorf("listed host = %d, want 200", resp.StatusCode)
 	}
-	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "Phone-Host.Tailnet.ts.net"); resp.StatusCode != 404 {
-		t.Errorf("listed host in mixed case = %d, want 404", resp.StatusCode)
+	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "Phone-Host.Tailnet.ts.net"); resp.StatusCode != 200 {
+		t.Errorf("listed host in mixed case = %d, want 200", resp.StatusCode)
 	}
 	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", statusAddr); resp.StatusCode != 403 {
 		t.Errorf("default host with explicit --status-hosts = %d, want 403", resp.StatusCode)
@@ -628,8 +628,8 @@ func TestUpStatusHostsFlag(t *testing.T) {
 
 func TestUpStatusHostsKeepConfiguredSpelling(t *testing.T) {
 	_, statusAddr, _, _ := startUp(t, "--status-hosts", "[0:0:0:0:0:0:0:1]:8081")
-	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "[0:0:0:0:0:0:0:1]:8081"); resp.StatusCode != 404 {
-		t.Errorf("configured IPv6 spelling = %d, want 404", resp.StatusCode)
+	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "[0:0:0:0:0:0:0:1]:8081"); resp.StatusCode != 200 {
+		t.Errorf("configured IPv6 spelling = %d, want 200", resp.StatusCode)
 	}
 	if resp, _ := get(t, "GET", "http://"+statusAddr+"/", "[::1]:8081"); resp.StatusCode != 403 {
 		t.Errorf("other IPv6 spelling = %d, want 403", resp.StatusCode)

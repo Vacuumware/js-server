@@ -57,7 +57,8 @@ INSERT INTO module_reload (id) VALUES (1);
 
 // Store is an open database.
 type Store struct {
-	db *sql.DB
+	db   *sql.DB
+	path string
 }
 
 // OpenOrCreate is used by `jss up`: it creates a missing database file with
@@ -123,7 +124,12 @@ func open(absPath string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Store{db: db}, nil
+	return &Store{db: db, path: absPath}, nil
+}
+
+// Path returns the absolute path of the database file.
+func (s *Store) Path() string {
+	return s.path
 }
 
 func checkFile(path string) error {

@@ -103,7 +103,15 @@ func (s *Store) ReloadState(ctx context.Context) (Reload, error) {
 
 // ModuleFiles returns the result of the last successful load, by file name.
 func (s *Store) ModuleFiles(ctx context.Context) ([]ModuleFile, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT file, status, bytes, sha256 FROM module_files ORDER BY file")
+	return moduleFiles(ctx, s.db)
+}
+
+type rowsQuerier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+func moduleFiles(ctx context.Context, q rowsQuerier) ([]ModuleFile, error) {
+	rows, err := q.QueryContext(ctx, "SELECT file, status, bytes, sha256 FROM module_files ORDER BY file")
 	if err != nil {
 		return nil, err
 	}

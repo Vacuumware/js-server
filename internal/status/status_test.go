@@ -12,11 +12,11 @@ import (
 func discard() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
 func TestDefaultHosts(t *testing.T) {
-	h := NewHandler(DefaultHosts(8081), &fakeSource{}, discard())
+	h := NewHandler(DefaultHosts(8081), &fakeSource{}, nil, discard())
 	for host, want := range map[string]int{
-		"127.0.0.1:8081":  http.StatusNotFound,
-		"LOCALHOST:8081":  http.StatusNotFound,
-		"[::1]:8081":      http.StatusNotFound,
+		"127.0.0.1:8081":  http.StatusOK,
+		"LOCALHOST:8081":  http.StatusOK,
+		"[::1]:8081":      http.StatusOK,
 		"127.0.0.2:8081":  http.StatusForbidden,
 		"127.0.0.1:8080":  http.StatusForbidden,
 		"127.0.0.1":       http.StatusForbidden,
@@ -32,14 +32,14 @@ func TestDefaultHosts(t *testing.T) {
 			t.Errorf("Host %q = %d, want %d", host, rec.Code, want)
 		}
 	}
-	listed := NewHandler([]string{"127.0.0.2:8081", "phone-host.tailnet.ts.net"}, &fakeSource{}, discard())
+	listed := NewHandler([]string{"127.0.0.2:8081", "phone-host.tailnet.ts.net"}, &fakeSource{}, nil, discard())
 	for _, host := range []string{"127.0.0.2:8081", "Phone-Host.tailnet.ts.net"} {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
 		req.Host = host
 		rec := httptest.NewRecorder()
 		listed.ServeHTTP(rec, req)
-		if rec.Code != http.StatusNotFound {
-			t.Errorf("listed Host %q = %d, want 404", host, rec.Code)
+		if rec.Code != http.StatusOK {
+			t.Errorf("listed Host %q = %d, want 200", host, rec.Code)
 		}
 	}
 }
@@ -64,8 +64,8 @@ func checkCommonHeaders(t *testing.T, what string, rec *httptest.ResponseRecorde
 func TestRoutesMethodsAndHeaders(t *testing.T) {
 	const host = "127.0.0.1:8081"
 	src := &fakeSource{}
-	h := NewHandler([]string{host}, src, discard())
-	notFound := []string{"/", "/style.css", "/debug/pprof/", "/debug/vars", "/healthz", "/a/../b"}
+	h := NewHandler([]string{host}, src, nil, discard())
+	notFound := []string{"/debug/pprof/", "/debug/vars", "/healthz", "/a/../b"}
 	for _, p := range notFound {
 		for _, m := range []string{http.MethodGet, http.MethodHead} {
 			rec := serve(h, m, p, host)
@@ -75,8 +75,9 @@ func TestRoutesMethodsAndHeaders(t *testing.T) {
 			checkCommonHeaders(t, m+" "+p, rec)
 		}
 	}
-	// GET and HEAD on /export.jsonl are covered by the export tests.
-	for _, p := range append(notFound, "/export.jsonl", "/export.jsonl?after_id=1", "/export.jsonl?after_id=x") {
+	// GET and HEAD on /, /style.css, and /export.jsonl are covered by the
+	// page and export tests.
+	for _, p := range append(notFound, "/", "/style.css", "/export.jsonl", "/export.jsonl?after_id=1", "/export.jsonl?after_id=x") {
 		for _, m := range []string{http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodPatch, http.MethodOptions, "TRACE"} {
 			rec := serve(h, m, p, host)
 			if rec.Code != http.StatusMethodNotAllowed || rec.Header().Get("Allow") != "GET, HEAD" ||
@@ -94,7 +95,7 @@ func TestRoutesMethodsAndHeaders(t *testing.T) {
 		t.Errorf("bad Host = %d %q, want 403 forbidden", rec.Code, rec.Body.String())
 	}
 	checkCommonHeaders(t, "403", rec)
-	rec = serve(h, http.MethodGet, "/", host)
+	rec = serve(h, http.MethodGet, "/nope", host)
 	if rec.Body.String() != "not found\n" || rec.Header().Get("Content-Type") != "text/plain; charset=utf-8" {
 		t.Errorf("404 = %q %q", rec.Body.String(), rec.Header().Get("Content-Type"))
 	}

@@ -94,6 +94,16 @@ func (h *Handler) SetSites(sites map[string]*Site) {
 	h.sites.Store(&sites)
 }
 
+// ScriptInfo returns the size and ETag of the script currently served for
+// a site, or ok false when none is served.
+func (h *Handler) ScriptInfo(name string) (size int, etag string, ok bool) {
+	s := h.site(name)
+	if s == nil {
+		return 0, "", false
+	}
+	return len(s.Script), s.ETag, true
+}
+
 // site returns the cached site for a name that passes the name rule.
 func (h *Handler) site(name string) *Site {
 	if !names.Valid(name) {

@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Vacuumware/js-server/internal/export"
 	"github.com/Vacuumware/js-server/internal/store"
@@ -22,6 +23,11 @@ type fakeSource struct {
 	err    error
 	calls  int
 	afters []int64
+
+	report    store.Report
+	reportErr error
+	since     time.Time
+	newest    int
 }
 
 func (f *fakeSource) EachSubmission(_ context.Context, afterID int64, fn func(store.Submission) error) error {
@@ -37,6 +43,16 @@ func (f *fakeSource) EachSubmission(_ context.Context, afterID int64, fn func(st
 	return f.err
 }
 
+// Report and Path make fakeSource a status Source. The report is the
+// fake's report field; reportErr fails it.
+func (f *fakeSource) Report(_ context.Context, since time.Time, newest int) (store.Report, error) {
+	f.calls++
+	f.since, f.newest = since, newest
+	return f.report, f.reportErr
+}
+
+func (f *fakeSource) Path() string { return "/var/lib/js-server/js-server.db" }
+
 func exportSubs() []store.Submission {
 	return []store.Submission{
 		{ID: 1, Site: "bakeries", Module: "popover", Origin: "https://bakeries.example",
@@ -50,7 +66,7 @@ const exportHost = "127.0.0.1:8081"
 
 func TestExport(t *testing.T) {
 	src := &fakeSource{subs: exportSubs()}
-	h := NewHandler([]string{exportHost}, src, discard())
+	h := NewHandler([]string{exportHost}, src, nil, discard())
 	for target, after := range map[string]int64{
 		"/export.jsonl":                              0,
 		"/export.jsonl?after_id=0":                   0,
@@ -94,7 +110,7 @@ func TestExport(t *testing.T) {
 
 func TestExportBadAfterID(t *testing.T) {
 	src := &fakeSource{subs: exportSubs()}
-	h := NewHandler([]string{exportHost}, src, discard())
+	h := NewHandler([]string{exportHost}, src, nil, discard())
 	for _, q := range []string{
 		"after_id", "after_id=", "after_id=-1", "after_id=+1", "after_id=-0", "after_id=01", "after_id=00",
 		"after_id=1.0", "after_id=1e3", "after_id=0x1", "after_id=abc", "after_id=9223372036854775808",
@@ -117,7 +133,7 @@ func TestExportBadAfterID(t *testing.T) {
 
 func TestExportPathIsExact(t *testing.T) {
 	src := &fakeSource{subs: exportSubs()}
-	h := NewHandler([]string{exportHost}, src, discard())
+	h := NewHandler([]string{exportHost}, src, nil, discard())
 	for _, p := range []string{"/export.jsonl/", "/EXPORT.jsonl", "/export.JSONL", "/export.json", "/export.jsonl.x",
 		"/export", "//export.jsonl", "/./export.jsonl", "/x/../export.jsonl", "/export.jsonl/.."} {
 		if rec := serve(h, http.MethodGet, p, exportHost); rec.Code != http.StatusNotFound {
@@ -132,7 +148,7 @@ func TestExportPathIsExact(t *testing.T) {
 func TestExportStoreErrorBeforeOutput(t *testing.T) {
 	var logs bytes.Buffer
 	src := &fakeSource{err: errors.New("SQL logic error: no such table: submissions (/var/lib/js-server.db)")}
-	h := NewHandler([]string{exportHost}, src, slog.New(slog.NewTextHandler(&logs, nil)))
+	h := NewHandler([]string{exportHost}, src, nil, slog.New(slog.NewTextHandler(&logs, nil)))
 	rec := serve(h, http.MethodGet, "/export.jsonl", exportHost)
 	if rec.Code != http.StatusInternalServerError || rec.Body.String() != "internal error\n" ||
 		rec.Header().Get("Content-Type") != "text/plain; charset=utf-8" {
@@ -155,7 +171,7 @@ func TestExportStoreErrorMidStream(t *testing.T) {
 	}
 	src := &fakeSource{subs: subs, err: errors.New("disk I/O error")}
 	srv := httptest.NewUnstartedServer(nil)
-	srv.Config.Handler = NewHandler([]string{srv.Listener.Addr().String()}, src, discard())
+	srv.Config.Handler = NewHandler([]string{srv.Listener.Addr().String()}, src, nil, discard())
 	srv.Config.ErrorLog = slog.NewLogLogger(discard().Handler(), slog.LevelError)
 	srv.Start()
 	defer srv.Close()

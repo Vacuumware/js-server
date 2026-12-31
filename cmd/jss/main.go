@@ -38,6 +38,7 @@ Commands:
   module disable <site> <module>         switch a module off for a site
   reload                                 ask the running server to re-read --modules-dir
   export [--after-id <n>]                write submissions with id > n as JSONL to stdout
+  status                                 print the status page data as plain text
 
 Every command takes --db <path> (default ./js-server.db).
 Run "jss <command> -h" for a command's arguments and flags.
@@ -89,6 +90,8 @@ func (a *app) run(ctx context.Context, args []string) int {
 		return a.fail(a.reload(ctx, args[1:]))
 	case "export":
 		return a.fail(a.export(ctx, args[1:]))
+	case "status":
+		return a.fail(a.status(ctx, args[1:]))
 	}
 	return a.fail(&usageError{msg: `unknown command "` + args[0] + `"`, usage: topUsage})
 }

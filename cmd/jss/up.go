@@ -121,6 +121,7 @@ func (a *app) up(ctx context.Context, args []string) int {
 // serve runs the startup sequence after flag validation, then serves until
 // ctx is cancelled and shuts both listeners down.
 func (a *app) serve(ctx context.Context, cfg upConfig, log *slog.Logger) error {
+	startedAt := time.Now()
 	st, err := store.OpenOrCreate(ctx, cfg.db)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
@@ -170,7 +171,13 @@ func (a *app) serve(ctx context.Context, cfg upConfig, log *slog.Logger) error {
 	logConfig(log, cfg, publicLn.Addr().String(), statusLn.Addr().String(), hosts)
 
 	publicSrv := public.NewServer(pub, log)
-	statusSrv := status.NewServer(status.NewHandler(hosts, st, log), log)
+	rt := &status.Runtime{
+		StartedAt:  startedAt,
+		ModulesDir: cfg.modulesDir,
+		PublicURL:  cfg.publicURL,
+		Script:     pub.ScriptInfo,
+	}
+	statusSrv := status.NewServer(status.NewHandler(hosts, st, rt, log), log)
 
 	errc := make(chan error, 2)
 	go func() { errc <- publicSrv.Serve(publicLn) }()

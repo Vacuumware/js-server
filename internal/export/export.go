@@ -62,12 +62,30 @@ func AppendLine(dst []byte, sub store.Submission) ([]byte, error) {
 	return append(dst, "}\n"...), nil
 }
 
-var errBadData = errors.New("stored data is not a single JSON object")
+var (
+	errBadData  = errors.New("stored data is not a single JSON object")
+	errBadValue = errors.New("not a single JSON value")
+)
 
-// appendData re-encodes the stored JSON object token by token, keeping keys,
-// their order, and values (numbers as written), and writing every key and
-// string value with the safe-text rule.
 func appendData(dst []byte, data string) ([]byte, error) {
+	return appendJSON(dst, data, true)
+}
+
+// AppendValue appends one JSON value re-encoded compactly with the
+// safe-text rule, as the data field of an export line is written.
+func AppendValue(dst []byte, value string) ([]byte, error) {
+	return appendJSON(dst, value, false)
+}
+
+// appendJSON re-encodes one JSON value token by token, keeping keys, their
+// order, and values (numbers as written), and writing every key and string
+// value with the safe-text rule. With objectOnly, the value must be an
+// object.
+func appendJSON(dst []byte, data string, objectOnly bool) ([]byte, error) {
+	bad := errBadValue
+	if objectOnly {
+		bad = errBadData
+	}
 	dec := json.NewDecoder(strings.NewReader(data))
 	dec.UseNumber()
 	// open holds, for each open object or array, whether it is an object and
@@ -83,10 +101,10 @@ func appendData(dst []byte, data string) ([]byte, error) {
 			return dst, nil
 		}
 		if err != nil {
-			return nil, errBadData
+			return nil, bad
 		}
-		if first && tok != json.Delim('{') || !first && len(open) == 0 {
-			return nil, errBadData
+		if first && objectOnly && tok != json.Delim('{') || !first && len(open) == 0 {
+			return nil, bad
 		}
 		if d, ok := tok.(json.Delim); ok && (d == '}' || d == ']') {
 			open = open[:len(open)-1]

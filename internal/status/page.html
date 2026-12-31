@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>JS Server status</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="sb-navbar"><a class="sb-navbar__brand jss-brand" href="/"><svg class="jss-lamp" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+{{- if .Attention}}<circle cx="32" cy="32" r="29" fill="none" stroke="#f08a24" stroke-width="6"/>{{end -}}
+<circle cx="32" cy="32" r="24" fill="{{if .LoadError}}#d94040{{else}}#2fbf5a{{end}}"/>
+<path fill="#F6F3F2" transform="translate(32 32) scale(0.15) translate(-128 -128)" d="M100 26L196 26L196 184L150 230L106 230L60 184L60 150L92 150L92 198L164 198L164 58L100 58Z"/></svg>JS Server <span class="jss-sr">{{.LampLabel}}</span></a></header>
+<main>
+<h1 class="jss-sr">JS Server status</h1>
+{{- with .Warnings}}
+<section class="sb-toast sb-toast--attention warning" aria-labelledby="warnings-title">
+<div class="sb-toast__bar"></div>
+<div class="sb-toast__body">
+<h2 class="sb-toast__title" id="warnings-title">{{len .}} {{if eq (len .) 1}}warning{{else}}warnings{{end}}</h2>
+<ul class="sb-toast__text">
+{{- range .}}
+{{- if eq .Kind "skipped"}}
+<li>Skipped module file <code>{{.File}}</code>: {{with .ReasonText}}{{.}} {{end}}(<code>{{.Reason}}</code>).</li>
+{{- else if eq .Kind "missing"}}
+<li>{{.Site}} has module <code>{{.Module}}</code> switched on, but it is missing.</li>
+{{- else}}
+<li>{{.Site}} has no origins, so its forms cannot send submissions.</li>
+{{- end}}
+{{- end}}
+</ul>
+</div></section>
+{{- end}}
+<section class="stack"><h2 class="sb-headline-md">Overview</h2>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Server</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv">
+<div><dt>Status</dt><dd><span class="sb-led sb-led--running"><span class="sb-led__dot"></span><span class="sb-led__label">Running</span></span></dd></div>
+<div><dt>Up since</dt><dd>{{template "time" .UpSince}}</dd></div>
+<div><dt>Database</dt><dd><code>{{path .Database}}</code></dd></div>
+<div><dt>Modules dir</dt><dd><code>{{path .ModulesDir}}</code></dd></div>
+<div><dt>Last reload</dt><dd>{{template "time" .LastReload}}</dd></div>
+</dl></div></section>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Submissions by site</h3><span class="sb-card__meta">{{.Total}} total</span></div><div class="sb-card__body sb-card__body--flush">
+{{- if .Counts}}<div class="sb-table-wrap"><table class="sb-table counts"><thead><tr><th scope="col">Site</th><th scope="col" class="sb-cell--num">Today</th><th scope="col" class="sb-cell--num">Total</th></tr></thead><tbody>
+{{- range .Counts}}<tr><td>{{.Site}}</td><td class="sb-cell--num sb-cell--mono">{{.Today}}</td><td class="sb-cell--num sb-cell--mono">{{.Total}}</td></tr>{{end -}}
+</tbody></table></div>
+{{- else}}<p class="empty">No sites yet.</p>{{end -}}
+</div></section>
+</section>
+<section class="stack"><h2 class="sb-headline-md">Sites</h2>
+{{- range .Sites}}
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">{{.Name}}</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv">
+<div><dt>Origins</dt><dd>{{range $i, $o := .Origins}}{{if $i}}
+{{end}}<code>{{wbr $o}}</code>{{else}}<span class="muted">No origins. Submissions are refused.</span>{{end}}</dd></div>
+<div><dt>Modules</dt><dd>{{if .Modules}}<div class="tags">{{range .Modules}}<span class="module-state"><code>{{.Name}}</code>
+{{- if eq .State "on"}}<span class="sb-badge sb-badge--info">On</span>
+{{- else if eq .State "missing"}}<span class="sb-badge sb-badge--attention">Missing</span>
+{{- else}}<span class="sb-badge">Off</span>{{end}}</span>{{end}}</div>{{else}}<span class="muted">No modules loaded.</span>{{end}}</dd></div>
+<div><dt>Script</dt><dd><code>{{.Script}}</code></dd></div>
+<div><dt>Size / ETag</dt><dd>{{if .Served}}<span class="sb-mono">{{.Size}} bytes · {{.ETag}}</span>{{else}}<span class="muted">Not served.</span>{{end}}</dd></div>
+</dl><div class="snippet-label sb-label-bold">Embed tag</div><pre class="snippet"><code>{{wbr .Embed}}</code></pre></div></section>
+{{- else}}
+<p class="sb-body-md muted">No sites yet.</p>
+{{- end}}
+</section>
+<section class="stack"><h2 class="sb-headline-md">Modules</h2>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Module loading</h3></div><div class="sb-card__body sb-card__body--flush"><dl class="kv">
+<div><dt>Last reload</dt><dd>{{template "time" .LastReload}}</dd></div>
+<div><dt>Load error</dt><dd>{{with .LoadError}}<span class="sb-badge sb-badge--error">Error</span> <code>{{.}}</code>{{else}}None{{end}}</dd></div>
+</dl></div></section>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Module list</h3></div><div class="sb-card__body sb-card__body--flush">
+{{- range .Loaded}}<div class="item"><div class="line"><span class="sb-mono site-name">{{.Name}}</span><span class="sb-badge">Loaded</span></div><div class="sb-mono muted small">{{.Bytes}} bytes · SHA-256 {{.SHA256}}</div></div>{{end}}
+{{- range .Missing}}<div class="item"><div class="line"><span class="sb-mono site-name">{{.Name}}</span><span class="sb-badge sb-badge--attention">Missing</span></div><div>Enabled for {{range $i, $s := .Sites}}{{if $i}}, {{end}}{{$s}}{{end}}; left out of {{if eq (len .Sites) 1}}its script{{else}}their scripts{{end}}.</div></div>{{end}}
+{{- if not (or .Loaded .Missing)}}<p class="empty">No modules loaded.</p>{{end -}}
+</div></section>
+<section class="sb-card"><div class="sb-card__header"><h3 class="sb-card__title">Skipped files</h3><span class="sb-card__meta">{{len .Skipped}}</span></div><div class="sb-card__body sb-card__body--flush">
+{{- range .Skipped}}<div class="item"><div class="line"><code>{{.File}}</code><span class="sb-badge sb-badge--attention">Skipped</span></div><div>{{with .ReasonText}}{{.}} {{end}}(<code>{{.Reason}}</code>).</div></div>
+{{- else}}<p class="empty">None.</p>{{end -}}
+</div></section>
+</section>
+<section class="stack"><h2 class="sb-headline-md">Submissions</h2>
+<p class="sb-body-md muted">{{if .Submissions}}{{len .Submissions}} newest of {{.Total}} across all sites.{{else}}No submissions yet.{{end}}</p>
+{{- range .Submissions}}
+<article class="sb-card">
+<div class="sb-card__header"><h3 class="sb-card__title">{{.Site}}</h3><span class="sb-card__meta">#{{.ID}}</span></div>
+<div class="item">
+<div class="line">{{template "time" .Time}}<span class="sb-tag">{{.Module}}</span></div>
+<div class="sb-mono muted small">{{.Origin}}</div>
+</div>
+{{- if .Fields}}
+<dl class="kv">{{range .Fields}}<div><dt>{{.Key}}</dt><dd>{{if .Empty}}<span class="muted">—</span>{{else}}{{.Value}}{{end}}</dd></div>{{end}}</dl>
+{{- else}}
+<p class="empty">No data.</p>
+{{- end}}
+</article>
+{{- end}}
+<div class="export"><a href="/export.jsonl"><span class="sb-mono">export.jsonl</span></a><span class="sb-label-sm muted">All submissions, oldest first.</span></div>
+</section>
+</main>
+</body>
+</html>
+{{define "time"}}{{if .Text}}<time class="sb-mono" datetime="{{.Attr}}">{{.Text}}</time>{{else}}<span class="muted">Never</span>{{end}}{{end}}

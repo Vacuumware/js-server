@@ -40,9 +40,17 @@ func NewServer(h http.Handler, errLog *slog.Logger) *http.Server {
 }
 
 // NewHandler returns the status handler. hosts are the accepted Host header
-// values, compared case-insensitively; src serves /export.jsonl.
-func NewHandler(hosts []string, src export.Source, log *slog.Logger) http.Handler {
+// values, compared case-insensitively; src is the database; rt holds the
+// running process's facts shown on the page.
+func NewHandler(hosts []string, src Source, rt *Runtime, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/{$}", func(w http.ResponseWriter, r *http.Request) {
+		servePage(w, r, src, rt, log)
+	})
+	mux.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		w.Write(styleCSS)
+	})
 	mux.HandleFunc("/export.jsonl", func(w http.ResponseWriter, r *http.Request) {
 		serveExport(w, r, src, log)
 	})
