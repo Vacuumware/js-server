@@ -30,6 +30,7 @@ var (
 	ErrNotRegular    = errors.New("database path is not a regular file")
 	ErrSiteExists    = errors.New("site already exists")
 	ErrSiteNotFound  = errors.New("site not found")
+	ErrNotLoaded     = errors.New("module is not in the server's last loaded set; add the file and run `jss reload`")
 )
 
 const schema = `
@@ -276,7 +277,10 @@ func (s *Store) Sites(ctx context.Context) ([]Site, error) {
 		return nil, err
 	}
 	defer tx.Rollback()
+	return sitesTx(ctx, tx)
+}
 
+func sitesTx(ctx context.Context, tx *sql.Tx) ([]Site, error) {
 	var sites []Site
 	index := map[string]int{}
 	rows, err := tx.QueryContext(ctx, "SELECT name FROM sites ORDER BY name")

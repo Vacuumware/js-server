@@ -71,6 +71,8 @@ func TestHelp(t *testing.T) {
 	for _, args := range [][]string{
 		{"-h"}, {"--help"}, {"site", "-h"}, {"site", "add", "-h"}, {"site", "add", "bakeries", "--help"},
 		{"site", "list", "-h"}, {"site", "origins", "--help"}, {"up", "-h"}, {"up", "--help"},
+		{"module", "-h"}, {"module", "enable", "-h"}, {"module", "disable", "bakeries", "popover", "--help"},
+		{"reload", "-h"}, {"reload", "--help"},
 	} {
 		r := runJSS(t, args...)
 		if r.code != exitOK || !strings.Contains(r.stdout, "Usage:") || r.stderr != "" {
@@ -78,7 +80,7 @@ func TestHelp(t *testing.T) {
 		}
 	}
 	r := runJSS(t, "-h")
-	for _, cmd := range []string{"up", "site add", "site list", "site origins"} {
+	for _, cmd := range []string{"up", "site add", "site list", "site origins", "module enable", "module disable", "reload"} {
 		if !strings.Contains(r.stdout, cmd) {
 			t.Errorf("top-level help does not list %q", cmd)
 		}
@@ -94,7 +96,7 @@ func TestUsageErrorsExit2WithoutTouchingDB(t *testing.T) {
 	for _, args := range [][]string{
 		{},
 		{"frobnicate"},
-		{"module", "enable", "bakeries", "popover"},
+		{"modules", "enable", "bakeries", "popover"},
 		{"site"},
 		{"site", "remove", "bakeries"},
 		{"site", "list", "--bogus"},
@@ -456,8 +458,13 @@ func startUp(t *testing.T, extra ...string) (publicAddr, statusAddr string, logs
 
 func startUpDB(t *testing.T, db string, extra ...string) (publicAddr, statusAddr string, logs *syncBuffer, stop func() int) {
 	t.Helper()
+	return startUpFull(t, db, t.TempDir(), extra...)
+}
+
+func startUpFull(t *testing.T, db, modulesDir string, extra ...string) (publicAddr, statusAddr string, logs *syncBuffer, stop func() int) {
+	t.Helper()
 	pub, st := freeAddrs(t)
-	args := append([]string{"up", "--db", db, "--modules-dir", t.TempDir(),
+	args := append([]string{"up", "--db", db, "--modules-dir", modulesDir,
 		"--public-addr", pub, "--status-addr", st}, extra...)
 	logs = &syncBuffer{}
 	ready := make(chan [2]string, 1)

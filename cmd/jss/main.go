@@ -34,6 +34,9 @@ Commands:
   site add <name> [--origin <origin>]...  create a site
   site list                              list sites, origins, and enabled modules
   site origins <name> <origin>...        replace a site's origins
+  module enable <site> <module>          switch a module on for a site
+  module disable <site> <module>         switch a module off for a site
+  reload                                 ask the running server to re-read --modules-dir
 
 Every command takes --db <path> (default ./js-server.db).
 Run "jss <command> -h" for a command's arguments and flags.
@@ -79,6 +82,10 @@ func (a *app) run(ctx context.Context, args []string) int {
 		return a.up(ctx, args[1:])
 	case "site":
 		return a.fail(a.site(ctx, args[1:]))
+	case "module":
+		return a.fail(a.module(ctx, args[1:]))
+	case "reload":
+		return a.fail(a.reload(ctx, args[1:]))
 	}
 	return a.fail(&usageError{msg: fmt.Sprintf("unknown command %q", args[0]), usage: topUsage})
 }

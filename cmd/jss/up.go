@@ -4,14 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net"
 	"net/netip"
-	"os"
 	"strings"
 	"time"
 
+	"github.com/Vacuumware/js-server/internal/antispam"
 	"github.com/Vacuumware/js-server/internal/names"
 	"github.com/Vacuumware/js-server/internal/public"
 	"github.com/Vacuumware/js-server/internal/status"
@@ -128,8 +127,29 @@ func (a *app) serve(ctx context.Context, cfg upConfig, log *slog.Logger) error {
 	}
 	defer st.Close()
 
-	if err := checkDir(cfg.modulesDir); err != nil {
+	key, err := antispam.NewKey()
+	if err != nil {
+		return fmt.Errorf("generate token key: %w", err)
+	}
+	pub := public.NewHandler(public.Config{
+		Store:    st,
+		Log:      log,
+		Key:      key,
+		ClientIP: antispam.ClientIP{Trusted: cfg.trustedProxies, Header: cfg.clientIPHeader},
+	})
+	sb := &switchboard{st: st, dir: cfg.modulesDir, log: log, pub: pub, now: time.Now}
+	if err := sb.startupLoad(ctx); err != nil {
 		return fmt.Errorf("--modules-dir: %w", err)
+	}
+	// The baseline data_version is read before the snapshot, so no change
+	// committed in between is missed.
+	watcher, err := st.NewWatcher(ctx)
+	if err != nil {
+		return fmt.Errorf("open change checker: %w", err)
+	}
+	defer watcher.Close()
+	if err := sb.check(ctx); err != nil {
+		return fmt.Errorf("build caches: %w", err)
 	}
 
 	publicLn, err := net.Listen("tcp", cfg.publicAddr)
@@ -149,12 +169,23 @@ func (a *app) serve(ctx context.Context, cfg upConfig, log *slog.Logger) error {
 	}
 	logConfig(log, cfg, publicLn.Addr().String(), statusLn.Addr().String(), hosts)
 
-	publicSrv := public.NewServer(public.NewHandler(st, log), log)
+	publicSrv := public.NewServer(pub, log)
 	statusSrv := status.NewServer(status.NewHandler(hosts, log), log)
 
 	errc := make(chan error, 2)
 	go func() { errc <- publicSrv.Serve(publicLn) }()
 	go func() { errc <- statusSrv.Serve(statusLn) }()
+	checkCtx, stopChecker := context.WithCancel(ctx)
+	checkerDone := make(chan struct{})
+	go func() {
+		defer close(checkerDone)
+		sb.run(checkCtx, watcher)
+	}()
+	// Deferred after the database and watcher closes, so it runs first.
+	defer func() {
+		stopChecker()
+		<-checkerDone
+	}()
 	if a.ready != nil {
 		a.ready(publicLn.Addr().String(), statusLn.Addr().String())
 	}
@@ -192,27 +223,6 @@ func logConfig(log *slog.Logger, cfg upConfig, publicAddr, statusAddr string, ho
 	if len(cfg.trustedProxies) == 0 && isLoopbackAddr(cfg.publicAddr) {
 		log.Warn("--trusted-proxies is empty and --public-addr is loopback: if a reverse proxy forwards to it, every visitor shares the proxy's address for rate limits")
 	}
-}
-
-// checkDir requires a directory whose entries can be listed; os.Stat alone
-// succeeds on a directory without read permission.
-func checkDir(path string) error {
-	fi, err := os.Stat(path)
-	if err != nil {
-		return errors.New("not found or not readable")
-	}
-	if !fi.IsDir() {
-		return errors.New("not a directory")
-	}
-	d, err := os.Open(path)
-	if err != nil {
-		return errors.New("not readable")
-	}
-	defer d.Close()
-	if _, err := d.ReadDir(1); err != nil && !errors.Is(err, io.EOF) {
-		return errors.New("not readable")
-	}
-	return nil
 }
 
 func isLoopbackAddr(addr string) bool {
