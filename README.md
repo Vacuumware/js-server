@@ -34,6 +34,8 @@ Key flags:
 | `--client-ip-header <name>` | `CF-Connecting-IP` (default) or `X-Forwarded-For`. |
 | `--public-url <url>` | `https` URL of the public listener, used only to render embed tags. |
 
+Run `jss version` to print the version and build revision.
+
 Run `jss -h` for the other commands and `jss up -h` for all flags.
 
 **Warning:** a trusted local reverse proxy must only accept traffic from the CDN, or overwrite the client-IP header; otherwise visitors choose their own IP.

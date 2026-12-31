@@ -26,6 +26,7 @@ This spec implements `intent.md` within the limits of `VISION.md` and `AGENTS.md
   - `--client-ip-header`: exactly `CF-Connecting-IP` or `X-Forwarded-For`.
   - `--public-url`: `https://<host>[:<port>]`, with no path, trailing slash, query, fragment, or userinfo.
   - `jss export --after-id <n>`: decimal integer `0` to `9223372036854775807`, no sign or leading zeros.
+  - `jss version`: no arguments and no flags other than `-h`/`--help`.
   - Any value not matching this syntax is invalid.
 - **Timestamps**: stored in SQLite and written by exports as UTC RFC 3339 with milliseconds, e.g. `2026-12-30T08:51:03.123Z`. The status page and `jss status` display them in the process's local time zone (set by `TZ`, e.g. `TZ=Africa/Johannesburg`) followed by the zone abbreviation, e.g. `30 Dec 2026, 10:51 SAST`.
 - **Public error body**: `{"error":"<code>"}`, `Content-Type: application/json`, fixed codes only. Exceptions with fixed plain-text bodies: `/s/<site>.js` `404` (`not found`) and `/healthz` (`ok` / `unavailable`).
@@ -58,6 +59,7 @@ Every command takes `--db <path>` (default `./js-server.db`). Flags follow the c
 | `jss reload` | Requests a module reload and prints the result (§5). |
 | `jss export [--after-id <n>]` | Writes submissions with `id > n` (default `0`) as JSONL to stdout (§8). |
 | `jss status` | Prints the status page data (§8) as plain text. |
+| `jss version` | Prints one line, e.g. `jss v1.0.0 (7cae61c+dirty, 2026-12-31T12:00:00Z)`, from Go's build info: the main module version, then the short `vcs.revision` (with `+dirty` once if modified) and `vcs.time` when recorded. Takes no `--db` and never opens the database. |
 
 - **Help**: `-h`/`--help` prints usage to stdout and exits `0` (top level lists all commands; after a command shows its arguments and flags).
 - **Exit codes**: `0` success; `1` runtime error (database missing or unreadable, unknown site, site exists, module not loaded, reload not picked up); `2` usage error (no command, unknown command or flag, wrong argument count, any value not matching the accepted syntax in §2), with a one-line error and short usage on stderr. Usage errors never touch the database.
